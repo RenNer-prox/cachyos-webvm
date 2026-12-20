@@ -103,6 +103,7 @@ function updateGuestDescription() {
   const [description, title] = descriptions[guest] ?? descriptions.arch;
   $("#guest-description").textContent = description;
   $("#screen-title").textContent = title;
+  $("#iso-state").textContent = guest === "other" ? "No ISO selected" : "Built-in ISO not connected";
   $("#iso-name").textContent = "Choose your Linux ISO";
   $("#iso-detail").textContent = guest === "other" ? "Compatible x86_64 ISO · stays on this device" : "The file stays on this device";
   $("#screen-message").textContent = guest === "other"
