@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "check": "node --check src/main.js && node --check src/vm.js",
+    "test": "node --test",
     "build:engine": "bash scripts/build-engine.sh"
   },
   "devDependencies": {
