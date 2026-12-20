@@ -8,9 +8,10 @@ A browser-local x86_64 virtual PC. The first guest target is **basic Arch Linux*
 - OPFS virtual disk file create/import/export: implemented.
 - IndexedDB settings and metadata: implemented.
 - Persistent-storage request and quota display: implemented.
-- GitHub Pages workflow: added.
-- QEMU WebAssembly build script: points to upstream `ktock/qemu-wasm`.
-- QEMU serial console, OPFS block-device bridge, and verified Arch boot: **not finished**. Start remains disabled until these work.
+- GitHub Pages workflow: enabled.
+- COOP/COEP service worker: included for GitHub Pages cross-origin isolation.
+- QEMU WebAssembly build workflow: added; build must complete and the runtime must be wired to the browser.
+- Serial console, OPFS block-device bridge, and verified Arch boot: **not finished**. Start remains disabled until these work.
 
 ## Device storage
 
@@ -35,11 +36,11 @@ Build the experimental x86_64 QEMU WebAssembly engine (Docker + Linux build host
 npm run build:engine
 ```
 
-The threaded QEMU build needs cross-origin isolation (COOP/COEP). GitHub Pages cannot set those headers directly, so a service-worker approach still needs end-to-end validation.
+The threaded QEMU build needs cross-origin isolation. The Pages site includes a COI service worker because GitHub Pages cannot set COOP/COEP response headers itself.
 
 ## GitHub Pages
 
-The deployment workflow builds and publishes the Vite site from `main`. Expected URL:
+The Actions workflow builds and publishes the Vite site from `main`. Expected URL:
 
 https://renner-prox.github.io/cachyos-webvm/
 
