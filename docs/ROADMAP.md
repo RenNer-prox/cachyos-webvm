@@ -1,32 +1,28 @@
 # Roadmap
 
-## Milestone 1 — browser shell
-- [x] Project layout and setup screen
-- [x] Local ISO file selection
-- [x] VM configuration validation
-- [ ] QEMU WebAssembly build integration
+## Browser and storage
+- [x] Browser setup interface
+- [x] Arch-first, CachyOS-next target selection
+- [x] OPFS disk file create/import/export
+- [x] IndexedDB settings/metadata
+- [x] Request persistent browser storage and show quota
+- [ ] Attach OPFS disk to QEMU and test write/reload/read
 
-## Milestone 2 — visible virtual PC
-- [ ] Build x86_64 QEMU with the browser TCG backend
-- [ ] Connect QEMU VGA output to a browser canvas
-- [ ] Connect browser keyboard and pointer input
-- [ ] Add start, stop and reset lifecycle controls
-- [ ] Boot a small x86_64 test image before trying CachyOS
+## x86_64 boot
+- [x] Correct upstream QEMU WebAssembly source
+- [ ] Reproducible QEMU engine build in CI
+- [ ] Emscripten serial console integration
+- [ ] Boot a tiny Linux smoke-test guest
+- [ ] Boot basic Arch Linux to a shell
 
-## Milestone 3 — CachyOS
-- [ ] Boot the official CachyOS live ISO
-- [ ] Validate firmware, boot menu and kernel startup
-- [ ] Get a usable live desktop
-- [ ] Test installer and hardware compatibility
+## CachyOS
+- [ ] Boot official CachyOS x86_64 live ISO
+- [ ] Validate firmware and kernel startup
+- [ ] Graphical display and input
+- [ ] Test live desktop session
 
-## Milestone 4 — persistence and polish
-- [ ] Persistent virtual disk using browser storage
-- [ ] Snapshot/export/import disk
-- [ ] Resource limits and browser capability checks
-- [ ] Nightjar embed mode
-
-## Known constraints
-- x86_64 full-system emulation in WebAssembly is experimental and much slower than native virtualization.
-- A full KDE Plasma live session needs substantial memory and CPU.
-- Browser storage quotas, SharedArrayBuffer/threads support, mobile memory limits and WebAssembly memory models affect compatibility.
-- The QEMU WebAssembly port is a third-party emulator core; this project builds the browser integration and CachyOS-specific experience around it.
+## Constraints
+- QEMU WebAssembly is experimental and slower than native virtualization.
+- Threaded builds need cross-origin isolation (COOP/COEP); GitHub Pages needs a service-worker approach.
+- Browser storage quotas and memory limits vary by device.
+- The UI must not claim a VM is running until a real guest has booted and emitted output.
