@@ -1,20 +1,14 @@
 {
-  "name": "cachyos-webvm",
-  "version": "0.2.1",
+  "name": "tinydos-webvm",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "predev": "node scripts/copy-coi.mjs",
     "build": "vite build",
-    "prebuild": "node scripts/copy-coi.mjs",
     "preview": "vite preview --host 0.0.0.0",
-    "check": "node --check src/main.js && node --check src/vm.js && node --check src/storage.js && node --check src/storage-worker.js",
-    "test": "node --test",
-    "build:engine": "bash scripts/build-engine.sh"
+    "check": "node --check src/main.js && node --check src/cpu8086.js && node --check src/dos.js",
+    "test": "node --test"
   },
-  "devDependencies": {
-    "coi-serviceworker": "^0.1.7",
-    "vite": "^6.1.0"
-  }
+  "devDependencies": { "vite": "^6.1.0" }
 }
