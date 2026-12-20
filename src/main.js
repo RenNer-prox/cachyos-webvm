@@ -29,7 +29,7 @@ app.innerHTML = `
 
         <aside class="control-panel">
           <div class="panel-heading"><div><span class="micro-label">SYSTEM SETUP</span><h2>New machine</h2></div><span class="step-number">01</span></div>
-          <div class="control-group arch-fixed"><label>Operating system</label><strong>Arch Linux (x86_64)</strong><input id="guest" type="hidden" value="arch"></div>
+          <div class="control-group arch-fixed"><label>Operating system</label><strong>Arch Linux (x86_64)</strong><input id="guest" type="hidden" value="arch"><p class="helper" id="guest-description" hidden>Arch Linux selected.</p></div>
           <div class="control-group" id="iso-upload-group" hidden><label>Custom boot media</label><label class="upload-box" for="iso-file"><span class="upload-icon">↑</span><span class="upload-copy"><b id="iso-name">Choose an ISO image</b><small id="iso-detail">The file stays on this device</small></span><span class="upload-action">Browse</span></label><input id="iso-file" type="file" accept=".iso,application/x-iso9660-image" hidden></div>
           <div class="control-grid">
             <div class="control-group"><label for="memory">Memory</label><select id="memory" class="select-control"><option value="1024">1 GB</option><option value="1536" selected>1.5 GB (maximum)</option></select></div>
