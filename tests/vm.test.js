@@ -21,11 +21,17 @@ test("rejects unsupported CPU counts", () => {
   assert.throws(() => validateVmConfig({ memoryMiB: 4096, cpus: 3 }), RangeError);
 });
 
-test("builds a QEMU x86_64 boot argument list", () => {
+test("builds the expected QEMU x86_64 boot arguments", () => {
   const args = createQemuArguments({ memoryMiB: 4096, cpus: 2 }, "/images/cachyos.iso");
-  assert.deepEqual(args.slice(0, 4), ["-machine", "q35", "-accel", "tcg,thread=multi"]);
-  assert.ok(args.includes("/images/cachyos.iso"));
-  assert.ok(args.includes("x86_64") === false); // Architecture is selected by the QEMU binary target.
+  assert.deepEqual(args, [
+    "-machine", "q35",
+    "-accel", "tcg,thread=multi",
+    "-cpu", "max",
+    "-smp", "2",
+    "-m", "4096",
+    "-cdrom", "/images/cachyos.iso",
+    "-boot", "d",
+  ]);
 });
 
 test("requires an absolute ISO path", () => {
