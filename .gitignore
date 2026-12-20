@@ -1,7 +1,8 @@
 node_modules/
 dist/
 .cache/
-public/emulator/
+public/emulator/*
+!public/emulator/.gitkeep
 *.qcow2
 *.img
 *.iso
