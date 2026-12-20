@@ -29,7 +29,7 @@ app.innerHTML = `
 
         <aside class="control-panel">
           <div class="panel-heading"><div><span class="micro-label">SYSTEM SETUP</span><h2>New machine</h2></div><span class="step-number">01</span></div>
-          <div class="control-group"><label for="guest">Operating system</label><select id="guest" class="select-control"><option value="arch">Arch Linux</option><option value="cachyos">CachyOS</option></select><p class="helper" id="guest-description">A clean Arch Linux environment.</p></div>
+          <div class="control-group"><label for="guest">Operating system</label><select id="guest" class="select-control"><option value="arch">Arch Linux</option><option value="cachyos">CachyOS</option><option value="other">Other (custom ISO)</option></select><p class="helper" id="guest-description">A clean Arch Linux environment.</p></div>
           <div class="control-group"><label>Boot media</label><label class="upload-box" for="iso-file"><span class="upload-icon">↑</span><span class="upload-copy"><b id="iso-name">Choose an ISO image</b><small id="iso-detail">The file stays on this device</small></span><span class="upload-action">Browse</span></label><input id="iso-file" type="file" accept=".iso,application/x-iso9660-image" hidden></div>
           <div class="control-grid">
             <div class="control-group"><label for="memory">Memory</label><select id="memory" class="select-control"><option value="2048">2 GB</option><option value="4096" selected>4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option></select></div>
@@ -93,9 +93,20 @@ async function refreshStorage() {
   }
 }
 function updateGuestDescription() {
-  const cachy = $("#guest").value === "cachyos";
-  $("#guest-description").textContent = cachy ? "Performance-focused Arch-based Linux." : "A clean, minimal Arch Linux environment.";
-  $("#screen-title").textContent = cachy ? "CachyOS selected." : "Arch Linux selected.";
+  const guest = $("#guest").value;
+  const descriptions = {
+    arch: ["A clean, minimal Arch Linux environment.", "Arch Linux selected."],
+    cachyos: ["Performance-focused Arch-based Linux.", "CachyOS selected."],
+    other: ["Use a compatible x86_64 Linux ISO of your choice.", "Custom Linux ISO selected."]
+  };
+  const [description, title] = descriptions[guest] ?? descriptions.arch;
+  $("#guest-description").textContent = description;
+  $("#screen-title").textContent = title;
+  $("#iso-name").textContent = guest === "other" ? "Choose your Linux ISO" : "Choose an ISO image";
+  $("#iso-detail").textContent = guest === "other" ? "Compatible x86_64 ISO · stays on this device" : "The file stays on this device";
+  $("#screen-message").textContent = guest === "other"
+    ? "Select a compatible x86_64 Linux ISO. Boot support depends on the image and virtual hardware."
+    : "The emulator is not yet connected, so it cannot boot this image.";
 }
 $("#guest").addEventListener("change", () => { updateGuestDescription(); persistPreferences(); });
 ["#memory", "#cores"].forEach((selector) => $(selector).addEventListener("change", persistPreferences));
@@ -103,8 +114,8 @@ $("#iso-file").addEventListener("change", () => {
   const file = $("#iso-file").files?.[0];
   $("#iso-state").textContent = file ? `${file.name} · ${formatBytes(file.size)}` : "No ISO selected";
   $("#iso-name").textContent = file?.name ?? "Choose an ISO image";
-  $("#iso-detail").textContent = file ? formatBytes(file.size) : "The file stays on this device";
-  if (file) $("#screen-message").textContent = "ISO selected locally. The emulator is not yet connected, so it cannot boot this image.";
+  $("#iso-detail").textContent = file ? `${formatBytes(file.size)} · local file` : ($("#guest").value === "other" ? "Compatible x86_64 ISO · stays on this device" : "The file stays on this device");
+  if (file) $("#screen-message").textContent = $("#guest").value === "other" ? "Custom ISO selected locally. Boot support depends on the image; the emulator is not yet connected." : "ISO selected locally. The emulator is not yet connected, so it cannot boot this image.";
 });
 $("#create-disk").addEventListener("click", async () => {
   const button = $("#create-disk");
