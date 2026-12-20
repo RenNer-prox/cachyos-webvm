@@ -23,7 +23,7 @@ fi
 docker build -t "${IMAGE}" -f "${CACHE}/Dockerfile" "${CACHE}"
 echo "[2/5] Starting QEMU build container..."
 cleanup
-docker run --rm -d --init --name "${CONTAINER}" -v "${CACHE}:/qemu:ro" "${IMAGE}"
+docker run --rm -d --init --name "${CONTAINER}" -v "${CACHE}:/qemu:rw" "${IMAGE}"
 echo "[3/5] Configuring full-system x86_64 QEMU..."
 EXTRA_CFLAGS="-O3 -g -Wno-error=unused-command-line-argument -matomics -mbulk-memory -DNDEBUG -D_GNU_SOURCE -sASYNCIFY=1 -pthread -sPROXY_TO_PTHREAD=1 -sFORCE_FILESYSTEM -sALLOW_TABLE_GROWTH -sTOTAL_MEMORY=2300MB -sWASM_BIGINT -sMALLOC=mimalloc --js-library=/build/node_modules/xterm-pty/emscripten-pty.js -sEXPORT_ES6=1 -sASYNCIFY_IMPORTS=ffi_call_js"
 docker exec "${CONTAINER}" emconfigure /qemu/configure --static --target-list=x86_64-softmmu --cpu=wasm32 --cross-prefix= --without-default-features --enable-system --with-coroutine=fiber --enable-virtfs --extra-cflags="${EXTRA_CFLAGS}" --extra-cxxflags="${EXTRA_CFLAGS}" --extra-ldflags="-sEXPORTED_RUNTIME_METHODS=getTempRet0,setTempRet0,addFunction,removeFunction,TTY,FS"
