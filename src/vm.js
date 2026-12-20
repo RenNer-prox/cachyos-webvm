@@ -15,9 +15,12 @@ export function validateVmConfig(config) {
   return { ...VM_DEFAULTS, ...config, memoryMiB, cpus };
 }
 
-export function createQemuArguments(config, isoPath) {
+export function createQemuArguments(config, isoPath, diskPath) {
   if (typeof isoPath !== "string" || !isoPath.startsWith("/")) {
     throw new TypeError("The ISO must be mounted at an absolute virtual filesystem path.");
+  }
+  if (typeof diskPath !== "string" || !diskPath.startsWith("/")) {
+    throw new TypeError("The persistent disk must be mounted at an absolute virtual filesystem path.");
   }
   const valid = validateVmConfig(config);
   return [
@@ -27,6 +30,7 @@ export function createQemuArguments(config, isoPath) {
     "-smp", String(valid.cpus),
     "-m", String(valid.memoryMiB),
     "-cdrom", isoPath,
-    "-boot", "d",
+    "-drive", `file=${diskPath},if=virtio,format=raw,cache=writeback`,
+    "-boot", "order=d,menu=on",
   ];
 }

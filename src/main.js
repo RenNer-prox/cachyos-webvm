@@ -48,7 +48,7 @@ app.innerHTML = `
         <div class="storage-metric"><small>Browser storage used</small><strong id="storage-used">Checking…</strong></div>
         <div class="storage-metric"><small>Persistent storage</small><strong id="persistence">Checking…</strong></div>
       </div>
-      <div class="storage-bottom"><div class="storage-actions"><button class="action-button primary" id="create-disk">＋ Create 2 GB disk</button><button class="action-button" id="export-disk" disabled>↓ Export backup</button><label class="action-button import-action" for="disk-import">↑ Import raw disk</label><input id="disk-import" type="file" accept=".img,.raw" hidden></div><span class="storage-footnote" id="storage-note">Checking browser storage support…</span></div>
+      <div class="storage-bottom"><div class="storage-actions"><button class="action-button primary" id="create-disk">＋ Create 10 GB disk</button><button class="action-button" id="export-disk" disabled>↓ Export backup</button><label class="action-button import-action" for="disk-import">↑ Import raw disk</label><input id="disk-import" type="file" accept=".img,.raw" hidden></div><span class="storage-footnote" id="storage-note">Checking browser storage support…</span></div>
     </section>
 
     <section class="build-card"><div class="build-icon">⌘</div><div><strong>Engine status</strong><p id="engine-status">The QEMU WebAssembly build is being repaired. The interface and local disk manager are available; guest boot is not enabled yet.</p></div><a href="https://github.com/RenNer-Prox/cachyos-webvm/actions" target="_blank" rel="noreferrer">Build logs ↗</a></section>
@@ -124,9 +124,9 @@ $("#create-disk").addEventListener("click", async () => {
     await requestPersistentStorage();
     await createPersistentDisk();
     await refreshStorage();
-    notify("2 GB disk image created on this device.");
+    notify("10 GB disk image created on this device.");
   } catch (error) { notify(error.message); }
-  finally { button.disabled = false; button.textContent = "＋ Create 2 GB disk"; }
+  finally { button.disabled = false; button.textContent = "＋ Create 10 GB disk"; }
 });
 $("#export-disk").addEventListener("click", async () => {
   try { await exportPersistentDisk(); notify("Disk backup export started."); }

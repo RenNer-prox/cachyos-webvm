@@ -18,7 +18,7 @@ trap cleanup EXIT
 echo "[1/5] Preparing the Emscripten build image..."
 # Upstream's old zlib URL can return an HTML error page; use the official fossil archive.
 if [[ -f "${CACHE}/Dockerfile" ]]; then
-  sed -i 's#https://zlib.net/zlib-\$ZLIB_VERSION.tar.xz#https://zlib.net/fossils/zlib-$ZLIB_VERSION.tar.xz#g' "${CACHE}/Dockerfile"
+  sed -i 's#https://zlib.net/zlib-\$ZLIB_VERSION.tar.xz#https://github.com/madler/zlib/archive/refs/tags/v$ZLIB_VERSION.tar.gz#g; s#tar xJC /zlib#tar xzC /zlib#g' "${CACHE}/Dockerfile"
 fi
 docker build -t "${IMAGE}" -f "${CACHE}/Dockerfile" "${CACHE}"
 echo "[2/5] Starting QEMU build container..."

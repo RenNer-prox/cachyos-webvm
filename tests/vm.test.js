@@ -22,7 +22,7 @@ test("rejects unsupported CPU counts", () => {
 });
 
 test("builds the expected QEMU x86_64 boot arguments", () => {
-  const args = createQemuArguments({ memoryMiB: 4096, cpus: 2 }, "/images/cachyos.iso");
+  const args = createQemuArguments({ memoryMiB: 4096, cpus: 2 }, "/images/cachyos.iso", "/disks/webvm-root.img");
   assert.deepEqual(args, [
     "-machine", "q35",
     "-accel", "tcg,thread=multi",
@@ -30,10 +30,15 @@ test("builds the expected QEMU x86_64 boot arguments", () => {
     "-smp", "2",
     "-m", "4096",
     "-cdrom", "/images/cachyos.iso",
-    "-boot", "d",
+    "-drive", "file=/disks/webvm-root.img,if=virtio,format=raw,cache=writeback",
+    "-boot", "order=d,menu=on",
   ]);
 });
 
 test("requires an absolute ISO path", () => {
-  assert.throws(() => createQemuArguments({}, "cachyos.iso"), TypeError);
+  assert.throws(() => createQemuArguments({}, "cachyos.iso", "/disks/root.img"), TypeError);
+});
+
+test("requires an absolute persistent disk path", () => {
+  assert.throws(() => createQemuArguments({}, "/images/arch.iso", "root.img"), TypeError);
 });

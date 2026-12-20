@@ -2,7 +2,7 @@ const DB_NAME = "cachyos-webvm";
 const DB_VERSION = 1;
 const STORE_NAME = "settings";
 const DISK_NAME = "arch-root.img";
-const DEFAULT_DISK_BYTES = 2 * 1024 * 1024 * 1024;
+const DEFAULT_DISK_BYTES = 10 * 1024 * 1024 * 1024;
 
 function openSettingsDb() {
   return new Promise((resolve, reject) => {
@@ -58,7 +58,7 @@ export async function createPersistentDisk(sizeBytes = DEFAULT_DISK_BYTES) {
   if (!Number.isSafeInteger(sizeBytes) || sizeBytes < 64 * 1024 * 1024) throw new RangeError("Disk must be at least 64 MiB.");
   const estimate = await navigator.storage.estimate();
   const available = (estimate.quota ?? 0) - (estimate.usage ?? 0);
-  if (available && sizeBytes > available * 0.8) throw new Error("Not enough browser storage quota for this disk size.");
+  if (available && sizeBytes > available) throw new Error(`Not enough browser storage quota for this ${Math.ceil(sizeBytes / 1024 ** 3)} GB disk. Free up browser storage or use a device with more available space.`);
   const handle = await getDiskHandle(true);
   const writable = await handle.createWritable({ keepExistingData: false });
   await writable.truncate(sizeBytes);
