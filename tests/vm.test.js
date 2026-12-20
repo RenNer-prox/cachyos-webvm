@@ -24,14 +24,16 @@ test("rejects unsupported CPU counts", () => {
 test("builds the expected QEMU x86_64 boot arguments", () => {
   const args = createQemuArguments({ memoryMiB: 4096, cpus: 2 }, "/images/cachyos.iso", "/disks/webvm-root.img");
   assert.deepEqual(args, [
+    "-nographic",
     "-machine", "q35",
-    "-accel", "tcg,thread=multi",
+    "-accel", "tcg,tb-size=500",
+    "-L", "pack/",
     "-cpu", "max",
     "-smp", "2",
     "-m", "4096",
     "-cdrom", "/images/cachyos.iso",
     "-drive", "file=/disks/webvm-root.img,if=virtio,format=raw,cache=writeback",
-    "-boot", "order=d,menu=on",
+    "-boot", "order=d",
   ]);
 });
 

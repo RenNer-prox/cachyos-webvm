@@ -16,7 +16,7 @@ fi
 cleanup() { docker rm -f "${CONTAINER}" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 echo "[1/5] Preparing the Emscripten build image..."
-# Upstream's old zlib URL can return an HTML error page; use the official fossil archive.
+# Upstream's zlib.net endpoint is unreliable; use the tagged upstream source archive.
 if [[ -f "${CACHE}/Dockerfile" ]]; then
   sed -i 's#https://zlib.net/zlib-\$ZLIB_VERSION.tar.xz#https://github.com/madler/zlib/archive/refs/tags/v$ZLIB_VERSION.tar.gz#g; s#tar xJC /zlib#tar xzC /zlib#g' "${CACHE}/Dockerfile"
 fi
@@ -25,8 +25,8 @@ echo "[2/5] Starting QEMU build container..."
 cleanup
 docker run --rm -d --init --name "${CONTAINER}" -v "${CACHE}:/qemu:ro" "${IMAGE}"
 echo "[3/5] Configuring full-system x86_64 QEMU..."
-EXTRA_CFLAGS="-O3 -Wno-error=unused-command-line-argument -matomics -mbulk-memory -DNDEBUG -D_GNU_SOURCE -sASYNCIFY=1 -pthread -sPROXY_TO_PTHREAD=1 -sFORCE_FILESYSTEM -sALLOW_TABLE_GROWTH -sTOTAL_MEMORY=2300MB -sWASM_BIGINT -sMALLOC=mimalloc -sJSPI=1 -sASYNCIFY_IMPORTS=ffi_call_js"
-docker exec "${CONTAINER}" emconfigure /qemu/configure --static --target-list=x86_64-softmmu --cpu=wasm32 --cross-prefix= --without-default-features --enable-system --with-coroutine=fiber --enable-virtfs --extra-cflags="${EXTRA_CFLAGS}" --extra-ldflags="-sEXPORTED_RUNTIME_METHODS=getTempRet0,setTempRet0,addFunction,removeFunction,TTY,FS"
+EXTRA_CFLAGS="-O3 -g -Wno-error=unused-command-line-argument -matomics -mbulk-memory -DNDEBUG -D_GNU_SOURCE -sASYNCIFY=1 -pthread -sPROXY_TO_PTHREAD=1 -sFORCE_FILESYSTEM -sALLOW_TABLE_GROWTH -sTOTAL_MEMORY=2300MB -sWASM_BIGINT -sMALLOC=mimalloc --js-library=/build/node_modules/xterm-pty/emscripten-pty.js -sEXPORT_ES6=1 -sASYNCIFY_IMPORTS=ffi_call_js"
+docker exec "${CONTAINER}" emconfigure /qemu/configure --static --target-list=x86_64-softmmu --cpu=wasm32 --cross-prefix= --without-default-features --enable-system --with-coroutine=fiber --enable-virtfs --extra-cflags="${EXTRA_CFLAGS}" --extra-cxxflags="${EXTRA_CFLAGS}" --extra-ldflags="-sEXPORTED_RUNTIME_METHODS=getTempRet0,setTempRet0,addFunction,removeFunction,TTY,FS"
 echo "[4/5] Compiling qemu-system-x86_64..."
 docker exec "${CONTAINER}" emmake make -j"$(nproc)" qemu-system-x86_64
 echo "[5/5] Packaging firmware and WebAssembly assets..."

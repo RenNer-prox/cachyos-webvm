@@ -56,14 +56,19 @@ export async function getStorageInfo() {
 }
 export async function createPersistentDisk(sizeBytes = DEFAULT_DISK_BYTES) {
   if (!Number.isSafeInteger(sizeBytes) || sizeBytes < 64 * 1024 * 1024) throw new RangeError("Disk must be at least 64 MiB.");
+  const handle = await getDiskHandle(true);
+  const existingBytes = (await handle.getFile()).size;
+  const targetBytes = Math.max(existingBytes, sizeBytes);
   const estimate = await navigator.storage.estimate();
   const available = (estimate.quota ?? 0) - (estimate.usage ?? 0);
-  if (available && sizeBytes > available) throw new Error(`Not enough browser storage quota for this ${Math.ceil(sizeBytes / 1024 ** 3)} GB disk. Free up browser storage or use a device with more available space.`);
-  const handle = await getDiskHandle(true);
-  const writable = await handle.createWritable({ keepExistingData: false });
-  await writable.truncate(sizeBytes);
-  await writable.close();
-  await saveSetting("disk", { name: DISK_NAME, sizeBytes, createdAt: Date.now(), format: "raw" });
+  const additionalBytes = targetBytes - existingBytes;
+  if (available && additionalBytes > available) throw new Error(`Not enough browser storage quota to expand this disk to ${Math.ceil(targetBytes / 1024 ** 3)} GB. Free up browser storage or use a device with more available space.`);
+  if (additionalBytes > 0) {
+    const writable = await handle.createWritable({ keepExistingData: existingBytes > 0 });
+    await writable.truncate(targetBytes);
+    await writable.close();
+  }
+  await saveSetting("disk", { name: DISK_NAME, sizeBytes: targetBytes, createdAt: Date.now(), format: "raw" });
   return getStorageInfo();
 }
 export async function exportPersistentDisk() {

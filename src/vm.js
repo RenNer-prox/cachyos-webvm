@@ -24,13 +24,15 @@ export function createQemuArguments(config, isoPath, diskPath) {
   }
   const valid = validateVmConfig(config);
   return [
+    "-nographic",
     "-machine", valid.machine,
-    "-accel", "tcg,thread=multi",
+    "-accel", "tcg,tb-size=500",
+    "-L", "pack/",
     "-cpu", "max",
     "-smp", String(valid.cpus),
     "-m", String(valid.memoryMiB),
     "-cdrom", isoPath,
     "-drive", `file=${diskPath},if=virtio,format=raw,cache=writeback`,
-    "-boot", "order=d,menu=on",
+    "-boot", "order=d",
   ];
 }
