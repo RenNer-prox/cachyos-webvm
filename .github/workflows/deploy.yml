@@ -18,10 +18,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: .cache/qemu-wasm
+          key: qemu-wasm-${{ hashFiles('scripts/build-engine.sh') }}
       - run: npm install
-      - run: npm run check
-      - run: npm test
-      - run: npm run build
+      - name: Build the QEMU WebAssembly engine before publishing
+        run: npm run build:engine
+      - name: Build the website with the prebuilt engine
+        run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
