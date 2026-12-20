@@ -29,11 +29,11 @@ app.innerHTML = `
 
         <aside class="control-panel">
           <div class="panel-heading"><div><span class="micro-label">SYSTEM SETUP</span><h2>New machine</h2></div><span class="step-number">01</span></div>
-          <div class="control-group"><label for="guest">Operating system</label><select id="guest" class="select-control"><option value="arch">Arch Linux</option><option value="cachyos">CachyOS</option><option value="other">Other (custom ISO)</option></select><p class="helper" id="guest-description">A clean Arch Linux environment.</p></div>
+          <div class="control-group arch-fixed"><label>Operating system</label><strong>Arch Linux (x86_64)</strong><input id="guest" type="hidden" value="arch"></div>
           <div class="control-group" id="iso-upload-group" hidden><label>Custom boot media</label><label class="upload-box" for="iso-file"><span class="upload-icon">↑</span><span class="upload-copy"><b id="iso-name">Choose an ISO image</b><small id="iso-detail">The file stays on this device</small></span><span class="upload-action">Browse</span></label><input id="iso-file" type="file" accept=".iso,application/x-iso9660-image" hidden></div>
           <div class="control-grid">
-            <div class="control-group"><label for="memory">Memory</label><select id="memory" class="select-control"><option value="2048">2 GB</option><option value="4096" selected>4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option></select></div>
-            <div class="control-group"><label for="cores">CPU cores</label><select id="cores" class="select-control"><option value="1">1 core</option><option value="2" selected>2 cores</option><option value="4">4 cores</option></select></div>
+            <div class="control-group"><label for="memory">Memory</label><select id="memory" class="select-control"><option value="1024">1 GB</option><option value="1536" selected>1.5 GB (maximum)</option></select></div>
+            <div class="control-group"><label for="cores">CPU cores</label><select id="cores" class="select-control"><option value="1">1 core</option><option value="2">2 cores</option><option value="4" selected>4 cores (maximum)</option></select></div>
           </div>
           <button class="boot-button" id="start" disabled><span>Start virtual machine</span><span>↗</span></button>
           <p class="boot-note">Boot is locked until the emulator and terminal are connected and tested.</p>
