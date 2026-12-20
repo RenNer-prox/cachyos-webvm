@@ -1,0 +1,24 @@
+name: Build QEMU WebAssembly engine
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/build-engine.sh"
+      - ".github/workflows/build-emulator.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build x86_64 QEMU WebAssembly
+        run: npm run build:engine
+      - name: Upload emulator assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-wasm-x86_64
+          path: public/emulator/
+          if-no-files-found: error
+          retention-days: 14

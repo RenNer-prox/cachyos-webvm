@@ -31,7 +31,9 @@ rm -rf "${PACK}"; mkdir -p "${PACK}"
 cp "${CACHE}"/pc-bios/{bios-256k.bin,vgabios-stdvga.bin,kvmvapic.bin,linuxboot_dma.bin} "${PACK}/"
 docker cp "${PACK}" "${CONTAINER}:/pack"
 docker exec "${CONTAINER}" /bin/sh -lc 'cd /build && /emsdk/upstream/emscripten/tools/file_packager.py qemu-system-x86_64.data --preload /pack > load.js'
-for asset in qemu-system-x86_64.js qemu-system-x86_64.wasm qemu-system-x86_64.worker.js qemu-system-x86_64.data load.js; do
+mkdir -p "${OUT}"
+docker cp "${CONTAINER}:/build/qemu-system-x86_64" "${OUT}/qemu-system-x86_64.js"
+for asset in qemu-system-x86_64.wasm qemu-system-x86_64.worker.js qemu-system-x86_64.data load.js; do
   docker cp "${CONTAINER}:/build/${asset}" "${OUT}/${asset}"
 done
 git -C "${CACHE}" rev-parse HEAD > "${OUT}/QEMU_WASM_COMMIT"

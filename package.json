@@ -1,15 +1,20 @@
 {
   "name": "cachyos-webvm",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
+    "predev": "node scripts/copy-coi.mjs",
     "build": "vite build",
+    "prebuild": "node scripts/copy-coi.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "check": "node --check src/main.js && node --check src/vm.js && node --check src/storage.js && node --check src/storage-worker.js",
     "test": "node --test",
     "build:engine": "bash scripts/build-engine.sh"
   },
-  "devDependencies": { "vite": "^6.1.0" }
+  "devDependencies": {
+    "coi-serviceworker": "^0.1.7",
+    "vite": "^6.1.0"
+  }
 }
