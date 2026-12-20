@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.cache/
+public/emulator/
+*.qcow2
+*.img
+*.iso
+.DS_Store
