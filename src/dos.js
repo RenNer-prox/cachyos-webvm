@@ -1,11 +1,11 @@
 import { CPU8086 } from "./cpu8086.js";
 
 const bootProgram = Uint8Array.from([
-  0xba, 0x0c, 0x01,       // mov dx, 010ch
-  0xb4, 0x09,             // mov ah, 09h
-  0xcd, 0x21,             // int 21h
-  0xb8, 0x00, 0x4c,       // mov ax, 4c00h
-  0xcd, 0x21              // int 21h
+  0xba, 0x0c, 0x01,
+  0xb4, 0x09,
+  0xcd, 0x21,
+  0xb8, 0x00, 0x4c,
+  0xcd, 0x21
 ]);
 const banner = new TextEncoder().encode("TinyDOS 0.1\r\n8086 software machine ready.\r\n$");
 const bootImage = new Uint8Array(bootProgram.length + banner.length);
@@ -22,16 +22,23 @@ export class TinyDOS {
     this.running = false;
   }
   loadFiles() {
-    try { return JSON.parse(localStorage.getItem("tinydos-files") || "{}"); }
+    try { return JSON.parse(globalThis.localStorage?.getItem("tinydos-files") || "{}"); }
     catch { return {}; }
   }
-  saveFiles() { localStorage.setItem("tinydos-files", JSON.stringify(this.files)); }
+  saveFiles() {
+    try { globalThis.localStorage?.setItem("tinydos-files", JSON.stringify(this.files)); }
+    catch { this.write("Warning: browser storage is unavailable; this file is session-only.\r\n"); }
+  }
   interrupt(number, cpu) {
     if (number !== 0x21) throw new Error(`Unhandled interrupt ${number.toString(16)}h`);
     const ax = cpu.reg[0], ah = ax >> 8, dl = ax & 255;
     if (ah === 0x09) {
       let p = cpu.reg[2], out = "", guard = 0;
-      while (guard++ < 4096) { const ch = cpu.read8(cpu.seg[3 - 1], p++); if (ch === 36) break; out += String.fromCharCode(ch); }
+      while (guard++ < 4096) {
+        const ch = cpu.read8(cpu.seg[3], p++);
+        if (ch === 36) break;
+        out += String.fromCharCode(ch);
+      }
       this.write(out);
     } else if (ah === 0x02) this.write(String.fromCharCode(dl));
     else if (ah === 0x4c) cpu.halted = true;
@@ -41,8 +48,7 @@ export class TinyDOS {
     this.running = true;
     this.cpu.loadCom(bootImage);
     this.cpu.run();
-    this.write("\r\n");
-    this.write("Type HELP for commands.\r\n");
+    this.write("\r\nType HELP for commands.\r\n");
     this.write(this.prompt);
   }
   execute(raw) {
@@ -53,16 +59,14 @@ export class TinyDOS {
     const rest = line.slice(command.length).trim();
     switch (cmd) {
       case "HELP":
-        this.write("HELP  VER  CLS  DIR  ECHO  MEM  DATE  TIME\r\nTYPE name  WRITE name text  DEL name  REBOOT\r\n");
-        break;
+        this.write("HELP  VER  CLS  DIR  ECHO  MEM  DATE  TIME\r\nTYPE name  WRITE name text  DEL name  REBOOT\r\n"); break;
       case "VER": this.write("TinyDOS version 0.1 - custom 8086 software emulator\r\n"); break;
       case "CLS": this.clear(); break;
       case "DIR": {
         const names = Object.keys(this.files);
         this.write(" Directory of A:\\\r\n\r\n");
         for (const name of names) this.write(`${name.padEnd(14)} ${this.files[name].length} bytes\r\n`);
-        this.write(`${names.length} file(s)\r\n`);
-        break;
+        this.write(`${names.length} file(s)\r\n`); break;
       }
       case "ECHO": this.write((rest || "ECHO is on.") + "\r\n"); break;
       case "MEM": this.write("Conventional memory: 640 KB\r\nCPU: emulated 8086\r\n"); break;

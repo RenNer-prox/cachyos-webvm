@@ -4,7 +4,6 @@ import { CPU8086 } from "../src/cpu8086.js";
 import { TinyDOS } from "../src/dos.js";
 
 test("8086 loads and executes a COM program", () => {
-  const output = [];
   const cpu = new CPU8086({ onInterrupt: (n, c) => {
     assert.equal(n, 0x21);
     assert.equal(c.reg[0] >> 8, 0x4c);
@@ -15,12 +14,11 @@ test("8086 loads and executes a COM program", () => {
   assert.equal(cpu.halted, true);
   assert.equal(cpu.instructions, 2);
   assert.equal(cpu.reg[0], 0x4c00);
-  assert.deepEqual(output, []);
 });
 
 test("8086 supports immediate registers, add, compare and conditional jump", () => {
   const cpu = new CPU8086();
-  cpu.loadCom(Uint8Array.from([0xb8, 0x02, 0x00, 0x05, 0x03, 0x00, 0x3d, 0x05, 0x00, 0x74, 0x02, 0xf4, 0xf4]));
+  cpu.loadCom(Uint8Array.from([0xb8, 0x02, 0x00, 0x05, 0x03, 0x00, 0x3d, 0x05, 0x00, 0x74, 0x01, 0xf4, 0xf4]));
   cpu.run();
   assert.equal(cpu.reg[0], 5);
   assert.equal(cpu.halted, true);
@@ -35,7 +33,7 @@ test("TinyDOS boots by executing its COM-style guest program", () => {
   assert.equal(dos.cpu.halted, true);
 });
 
-test("DOS shell handles commands and browser-local file operations", () => {
+test("DOS shell handles commands and file operations without browser storage", () => {
   const output = [];
   const dos = new TinyDOS({ write: (s) => output.push(s) });
   dos.boot();
